@@ -34,16 +34,28 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Fetch on-device AI model (MediaPipe selfie segmentation)
+        working-directory: ${{ env.PROJ_DIR }}
+        run: |
+          mkdir -p app/src/main/assets/mp
+          npm pack @mediapipe/selfie_segmentation --silent
+          tar -xzf mediapipe-selfie_segmentation-*.tgz --strip-components=1 -C app/src/main/assets/mp
+          ls -la app/src/main/assets/mp
+
       - name: Build debug APK
         working-directory: ${{ env.PROJ_DIR }}
         run: gradle assembleDebug --no-daemon
 
-      - name: Rename APK
-        run: cp "${{ env.PROJ_DIR }}/app/build/outputs/apk/debug/app-debug.apk" Zoom100.apk
+      - name: Rename APK and make zip
+        run: |
+          cp "${{ env.PROJ_DIR }}/app/build/outputs/apk/debug/app-debug.apk" Zoom100.apk
+          zip Zoom100-APK.zip Zoom100.apk
 
       - name: Release (APK 직접 다운로드용)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: Zoom100 build ${{ github.run_number }}
-          files: Zoom100.apk
+          files: |
+            Zoom100.apk
+            Zoom100-APK.zip
